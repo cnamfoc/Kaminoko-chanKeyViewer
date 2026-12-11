@@ -11,6 +11,14 @@
 * Based on YoonKeyViewer by Jongyeol & Jofo
 * 基于 Jongyeol & Jofo 的 YoonKeyViewer 制作
 ---
+### 预览 Preview
+<p align="center">
+  <img src="miscellaneous/fullpress.gif" width="32%" alt="Full Press">
+  <img src="miscellaneous/scared.gif" width="32%" alt="Scared">
+  <img src="miscellaneous/yxfs.gif" width="32%" alt="YXFS">
+</p>
+
+---
 ### 使用说明 Instructions
 * You don't need JALib anymore
 * 无需安装JAlib
