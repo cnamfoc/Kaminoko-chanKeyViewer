@@ -1,118 +1,134 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
 using UnityEngine;
 using UnityModManagerNet;
 
-namespace YoonKeyViewer
+namespace KaminokoKeyViewer
 {
     public class Setting : UnityModManager.ModSettings
     {
         public readonly Dictionary<string, Dictionary<SystemLanguage, string>> Localization = new()
         {
             {
-                "ykv.size", new()
+                "kkv.size", new()
                 {
                     { SystemLanguage.English, "Size" },
                     { SystemLanguage.German, "Größe" },
                     { SystemLanguage.Korean, "크기" },
+                    { SystemLanguage.ChineseSimplified, "大小" },
+                    { SystemLanguage.ChineseTraditional, "大小" },
                 }
             },
             {
-                "ykv.posx", new()
+                "kkv.posx", new()
                 {
                     { SystemLanguage.English, "X Location" },
                     { SystemLanguage.German, "X-Position" },
                     { SystemLanguage.Korean, "X 위치" },
+                    { SystemLanguage.ChineseSimplified, "X 位置" },
+                    { SystemLanguage.ChineseTraditional, "X 位置" },
                 }
             },
             {
-                "ykv.posy", new()
+                "kkv.posy", new()
                 {
                     { SystemLanguage.English, "Y Location" },
                     { SystemLanguage.German, "Y-Position" },
                     { SystemLanguage.Korean, "Y 위치" },
+                    { SystemLanguage.ChineseSimplified, "Y 位置" },
+                    { SystemLanguage.ChineseTraditional, "Y 位置" },
                 }
             },
             {
-                "ykv.nervousbpm", new()
+                "kkv.nervousbpm", new()
                 {
-                    { SystemLanguage.English, "Yoon is nervous if current BPM exceeds" },
-                    { SystemLanguage.German, "Yoon wird nervös, wenn dieses BPM übersteigt" },
-                    { SystemLanguage.Korean, "굥욷이 힘들어하는 체감 BPM 값" },
+                    { SystemLanguage.English, "Kaminoko-chan is nervous if current BPM exceeds" },
+                    { SystemLanguage.German, "Kaminoko-chan wird nervös, wenn dieses BPM übersteigt" },
+                    { SystemLanguage.Korean, "카미노코짱이 힘들어하는 체감 BPM 값" },
+                    { SystemLanguage.ChineseSimplified, "当前BPM超过此值时Kaminoko-chan会紧张" },
+                    { SystemLanguage.ChineseTraditional, "當前BPM超過此值時Kaminoko-chan會緊張" },
                 }
             },
             {
-                "ykv.fliphorizontal", new()
+                "kkv.fliphorizontal", new()
                 {
                     { SystemLanguage.English, "Flip Horizontal" },
                     { SystemLanguage.German, "Horizontal spiegeln" },
                     { SystemLanguage.Korean, "수평 반전" },
+                    { SystemLanguage.ChineseSimplified, "水平翻转" },
+                    { SystemLanguage.ChineseTraditional, "水平翻轉" },
                 }
             },
             {
-                "ykv.hidedesk", new()
-                {
-                    { SystemLanguage.English, "Hide Desk" },
-                    { SystemLanguage.German, "Schreibtisch ausblenden" },
-                    { SystemLanguage.Korean, "책상 숨기기" },
-                }
-            },
-            {
-                "ykv.pressakey", new()
+                "kkv.pressakey", new()
                 {
                     { SystemLanguage.English, "Press a key" },
                     { SystemLanguage.German, "Drücken Sie eine Taste" },
                     { SystemLanguage.Korean, "키를 누르세요" },
+                    { SystemLanguage.ChineseSimplified, "请按一个键" },
+                    { SystemLanguage.ChineseTraditional, "請按一個鍵" },
                 }
             },
             {
-                "ykv.settingslabel", new()
+                "kkv.settingslabel", new()
                 {
                     { SystemLanguage.English, "Key Viewer Settings" },
                     { SystemLanguage.German, "Tastenanzeige-Einstellungen" },
                     { SystemLanguage.Korean, "키뷰어 설정" },
+                    { SystemLanguage.ChineseSimplified, "按键显示设置" },
+                    { SystemLanguage.ChineseTraditional, "按鍵顯示設定" },
                 }
             },
             {
-                "ykv.hidelegs", new()
+                "kkv.hidelegs", new()
                 {
                     { SystemLanguage.English, "Hide Legs" },
                     { SystemLanguage.German, "Beine ausblenden" },
                     { SystemLanguage.Korean, "다리 숨기기" },
+                    { SystemLanguage.ChineseSimplified, "隐藏腿" },
+                    { SystemLanguage.ChineseTraditional, "隱藏腿" },
                 }
             },
             {
-                "ykv.hidefeetkeyboard", new()
+                "kkv.hidefeetkeyboard", new()
                 {
                     { SystemLanguage.English, "Hide Feet Keyboard" },
                     { SystemLanguage.German, "Fußtastatur ausblenden" },
                     { SystemLanguage.Korean, "발 키보드 숨기기" },
+                    { SystemLanguage.ChineseSimplified, "隐藏脚键键盘" },
+                    { SystemLanguage.ChineseTraditional, "隱藏腳鍵鍵盤" },
                 }
             },
             {
-                "ykv.toprow", new()
+                "kkv.toprow", new()
                 {
                     { SystemLanguage.English, "Top Row" },
                     { SystemLanguage.German, "Obere Reihe" },
                     { SystemLanguage.Korean, "상단 줄" },
+                    { SystemLanguage.ChineseSimplified, "上排" },
+                    { SystemLanguage.ChineseTraditional, "上排" },
                 }
             },
             {
-                "ykv.bottomrow", new()
+                "kkv.bottomrow", new()
                 {
                     { SystemLanguage.English, "Bottom Row" },
                     { SystemLanguage.German, "Untere Reihe" },
                     { SystemLanguage.Korean, "하단 줄" },
+                    { SystemLanguage.ChineseSimplified, "下排" },
+                    { SystemLanguage.ChineseTraditional, "下排" },
                 }
             },
             {
-                "ykv.feetkeyboard", new()
+                "kkv.feetkeyboard", new()
                 {
                     { SystemLanguage.English, "Feet Keyboard" },
                     { SystemLanguage.German, "Fußtastatur" },
                     { SystemLanguage.Korean, "발 키보드" },
+                    { SystemLanguage.ChineseSimplified, "脚键键盘" },
+                    { SystemLanguage.ChineseTraditional, "腳鍵鍵盤" },
                 }
             }
         };
@@ -121,7 +137,6 @@ namespace YoonKeyViewer
         public float LocationY = 1;
         public float NervousBPM = 300f;
         public bool FlipHorizontal = false;
-        public bool HideDesk = false;
         public bool HideFeet = false;
         public bool HideFeetKeyboard = false;
         public bool ShareJipperResourcePack = true;

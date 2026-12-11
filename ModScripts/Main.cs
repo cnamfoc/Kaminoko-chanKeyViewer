@@ -1,16 +1,16 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
-using YoonKeyViewer.Component;
+using KaminokoKeyViewer.Component;
 
 #if UNITYMODMANAGER
 using UnityModManagerNet;
 
 // Jongyeol if you are reading this, excuse my bad code :p
-namespace YoonKeyViewer
+namespace KaminokoKeyViewer
 {
     public static class Main
     {
@@ -19,7 +19,7 @@ namespace YoonKeyViewer
         public static UnityModManager.ModEntry ModEntry;
         public static Harmony harmony;
         public static Setting setting;
-        public static scrYoonKeyViewer KeyViewer;
+        public static scrKaminokoKeyViewer KeyViewer;
         private static int SelectedKey;
         private static int WinAPICool;
         private static bool[] KeyPressed = null;
@@ -44,14 +44,14 @@ namespace YoonKeyViewer
             {
                 harmony = new Harmony(modEntry.Info.Id);
                 harmony.PatchAll(Assembly.GetExecutingAssembly());
-                YoonBundleManager bundleManager = YoonBundleManager.Instance = new YoonBundleManager();
+                KaminokoBundleManager bundleManager = KaminokoBundleManager.Instance = new KaminokoBundleManager();
                 GameObject gameObject = UnityEngine.Object.Instantiate(bundleManager.KeyViewerObject);
                 UnityEngine.Object.DontDestroyOnLoad(gameObject);
-                KeyViewer = gameObject.GetComponent<scrYoonKeyViewer>();
+                KeyViewer = gameObject.GetComponent<scrKaminokoKeyViewer>();
                 KeyViewer.sizeTransform.localScale = new Vector3(setting.Size, setting.Size);
                 if (setting.FlipHorizontal) KeyViewer.sizeTransform.eulerAngles = new Vector3(0, 180, 0);
-                if (setting.HideDesk) KeyViewer.Table.enable = 1;
                 UpdateLocation();
+                ApplyVisibility();
 
                 threads = new Thread[2];
                 (threads[0] = new Thread(KeyInputManager.ListenKey)).Start();
@@ -68,7 +68,7 @@ namespace YoonKeyViewer
                 }
                 foreach (Thread thread in threads) thread.Abort();
                 threads = null;
-                YoonBundleManager.Instance.Dispose();
+                KaminokoBundleManager.Instance.Dispose();
                 harmony.UnpatchAll(modEntry.Info.Id);
             }
             return true;
@@ -80,7 +80,7 @@ namespace YoonKeyViewer
         }
         private static void OnGUI(UnityModManager.ModEntry modEntry)
         {
-            GUILayout.Label($"{setting.GetLocalized("ykv.settingslabel")}");
+            GUILayout.Label($"{setting.GetLocalized("kkv.settingslabel")}");
             float newSize = NamedSlider("Size:", setting.Size, 0, 2, 150);
             if (newSize != setting.Size)
             {
@@ -88,78 +88,59 @@ namespace YoonKeyViewer
                 KeyViewer.sizeTransform.localScale = new Vector3(setting.Size, setting.Size);
                 UpdateLocation();
             }
-            float newLocationX = NamedSlider($"{setting.GetLocalized("ykv.posx")}:", setting.LocationX, 0, 1, 250);
+            float newLocationX = NamedSlider($"{setting.GetLocalized("kkv.posx")}:", setting.LocationX, 0, 1, 250);
             if (newLocationX != setting.LocationX)
             {
                 setting.LocationX = newLocationX;
                 UpdateLocation();
             }
-            float newLocationY = NamedSlider($"{setting.GetLocalized("ykv.posy")}:", setting.LocationY, 0, 1, 250);
+            float newLocationY = NamedSlider($"{setting.GetLocalized("kkv.posy")}:", setting.LocationY, 0, 1, 250);
             if (newLocationY != setting.LocationY)
             {
                 setting.LocationY = newLocationY;
                 UpdateLocation();
             }
-            float newNervousBPM = NamedSlider($"{setting.GetLocalized("ykv.nervousbpm")}:", setting.NervousBPM, 1, 1000, 250);
+            float newNervousBPM = NamedSlider($"{setting.GetLocalized("kkv.nervousbpm")}:", setting.NervousBPM, 1, 1000, 250);
             newNervousBPM = Mathf.Max(1, newNervousBPM); // Clamp to minimum of 1
             if (newNervousBPM != setting.NervousBPM)
             {
                 setting.NervousBPM = newNervousBPM;
             }
-            bool newFlipHorizontal = GUILayout.Toggle(setting.FlipHorizontal, $"{setting.GetLocalized("ykv.fliphorizontal")}:");
+            bool newFlipHorizontal = GUILayout.Toggle(setting.FlipHorizontal, $"{setting.GetLocalized("kkv.fliphorizontal")}:");
             if (newFlipHorizontal != setting.FlipHorizontal)
             {
                 setting.FlipHorizontal = newFlipHorizontal;
                 KeyViewer.sizeTransform.eulerAngles = new Vector3(0, setting.FlipHorizontal ? 180 : 0, 0);
                 KeyInputManager.Reset = true;
             }
-            bool newHideDesk = GUILayout.Toggle(setting.HideDesk, $"{setting.GetLocalized("ykv.hidedesk")}:");
-            if (newHideDesk !=  setting.HideDesk)
-            {
-                setting.HideDesk = newHideDesk;
-                scrYoonKeyViewer keyViewer = KeyViewer;
-                if (keyViewer.isSmashing)
-                {
-                    if (setting.HideDesk) keyViewer.Table.enable = 0;
-                    else
-                    {
-                        keyViewer.Table.enable = 1;
-                    }
-                }
-                else
-                {
-                    if (setting.HideDesk) keyViewer.Table.enable = 0;
-                    else
-                    {
-                        keyViewer.Table.enable = 1;
-                    }
-                }
-            }
-
-            bool newHideLegs = GUILayout.Toggle(setting.HideFeet, $"{setting.GetLocalized("ykv.hidelegs")}:");
+            bool newHideLegs = GUILayout.Toggle(setting.HideFeet, $"{setting.GetLocalized("kkv.hidelegs")}:");
             if (newHideLegs !=  setting.HideFeet)
             {
                 setting.HideFeet = newHideLegs;
+                ApplyVisibility();
+                KeyInputManager.Reset = true;
             }
             if (!setting.HideFeet)
             {
-                bool newHideFeetKeyboard = GUILayout.Toggle(setting.HideFeetKeyboard, $"{setting.GetLocalized("ykv.hidefeetkeyboard")}");
+                bool newHideFeetKeyboard = GUILayout.Toggle(setting.HideFeetKeyboard, $"{setting.GetLocalized("kkv.hidefeetkeyboard")}");
                 if (newHideFeetKeyboard != setting.HideFeetKeyboard)
                 {
                     setting.HideFeetKeyboard = newHideFeetKeyboard;
+                    ApplyVisibility();
+                    KeyInputManager.Reset = true;
                 }
             }
             
             // Top Row
             GUILayout.Space(18f);
-            GUILayout.Label(setting.GetLocalized("ykv.toprow"));
+            GUILayout.Label(setting.GetLocalized("kkv.toprow"));
             GUILayout.BeginHorizontal();
             for (int i = 0; i < 8; i++) CreateButton(i);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
             // Bottom Row
-            GUILayout.Label(setting.GetLocalized("ykv.bottomrow"));
+            GUILayout.Label(setting.GetLocalized("kkv.bottomrow"));
             GUILayout.BeginHorizontal();
             for (int i = 8; i < 16; i++) CreateButton(KeyInputManager.HandLocation[i]);
             GUILayout.FlexibleSpace();
@@ -168,7 +149,7 @@ namespace YoonKeyViewer
             // Feet Keyboard
             if (!setting.HideFeet && !setting.HideFeetKeyboard)
             {
-                GUILayout.Label(setting.GetLocalized("ykv.feetkeyboard"));
+                GUILayout.Label(setting.GetLocalized("kkv.feetkeyboard"));
                 GUILayout.BeginHorizontal();
                 for (int i = 0; i < 4; i++) CreateFootButton(i);
                 GUILayout.FlexibleSpace();
@@ -176,7 +157,7 @@ namespace YoonKeyViewer
             }
 
             if (SelectedKey == -1 || KeyPressed == null) return;
-            GUILayout.Label($"<b>{setting.GetLocalized("ykv.pressakey")}</b>");
+            GUILayout.Label($"<b>{setting.GetLocalized("kkv.pressakey")}</b>");
             if (Input.anyKeyDown)
             {
                 foreach (KeyCode keyCode in Enum.GetValues(typeof(KeyCode)))
@@ -242,7 +223,7 @@ namespace YoonKeyViewer
 
         private static string Bold(string text, bool bold) => !bold ? text : $"<b>{text}</b>";
 
-        private static string KeyToString(KeyCode keyCode) => (int)keyCode < 0x1000 ? keyCode.ToString() : ((System.Windows.Forms.Keys)(keyCode - 0x1000)).ToString();
+        private static string KeyToString(KeyCode keyCode) => (int)keyCode < 0x1000 ? keyCode.ToString() : VkNames.Get((int)keyCode - 0x1000);
 
         private static void UpdateLocation()
         {
@@ -251,6 +232,22 @@ namespace YoonKeyViewer
             rectTransform.sizeDelta = new Vector2(540 * setting.Size, 420 * setting.Size);
             rectTransform.pivot = new Vector2(setting.LocationX, y);
             rectTransform.anchoredPosition = new Vector2(setting.LocationX * 1920, y * 1080);
+        }
+
+        public static void ApplyVisibility(bool hideLegs = false)
+        {
+            if (!KeyViewer) return;
+
+            bool showLegs = !setting.HideFeet && !hideLegs;
+            KeyViewer.leftLeg.enable = (sbyte)(showLegs ? 1 : 0);
+            KeyViewer.rightLeg.enable = (sbyte)(showLegs ? 1 : 0);
+
+            bool showFeetKeyboard = !setting.HideFeet && !setting.HideFeetKeyboard;
+            KeyViewer.FeetKeyboard.enable = (sbyte)(showFeetKeyboard ? 1 : 0);
+            if (!showFeetKeyboard)
+            {
+                foreach (Key fkey in KeyViewer.fKeys) fkey.enable = 0;
+            }
         }
 
         private static void Winking()
@@ -264,18 +261,15 @@ namespace YoonKeyViewer
                         Thread.Sleep(UnityEngine.Random.Range(3000, 7000));
                     } while (KeyViewer.isSmashing || KeyViewer.gameResult || KeyViewer.isNervous);
                     KeyViewer.winkOn = true;
-                    KeyViewer.Table.enable = setting.HideDesk ? (sbyte)0: (sbyte)1;
-                    KeyViewer.Yoon.sprite = YoonBundleManager.Instance.YoonIdleWink;
-                    KeyViewer.YoonSmash.enable = 0;
-                    KeyViewer.YoonClear.enable = 0;
-                    //KeyViewer.mainImage.sprite = setting.HideDesk ? LineBundleManager.Instance.LineWink : LineBundleManager.Instance.LineWinkTable;
+                    KeyViewer.Kaminoko.sprite = KaminokoBundleManager.Instance.KaminokoIdleWink;
+                    KeyViewer.KaminokoSmash.enable = 0;
+                    KeyViewer.KaminokoClear.enable = 0;
                     Thread.Sleep(UnityEngine.Random.Range(100, 250));
                     if (!KeyViewer.winkOn) continue;
                     KeyViewer.winkOn = false;
-                    KeyViewer.Yoon.sprite = YoonBundleManager.Instance.YoonIdle;
-                    KeyViewer.YoonSmash.enable = 0;
-                    KeyViewer.YoonClear.enable = 0;
-                    KeyViewer.Table.enable = setting.HideDesk ? (sbyte)0 : (sbyte)1;
+                    KeyViewer.Kaminoko.sprite = KaminokoBundleManager.Instance.KaminokoIdle;
+                    KeyViewer.KaminokoSmash.enable = 0;
+                    KeyViewer.KaminokoClear.enable = 0;
                 }
             }
             catch (ThreadAbortException) { }
@@ -409,12 +403,12 @@ using BepInEx;
 using BepInEx.Logging;
 using System.IO;
 
-namespace YoonKeyViewer
+namespace KaminokoKeyViewer
 {
-    public static class YoonKeyViewerInfo
+    public static class KaminokoKeyViewerInfo
     {
-        public const string PLUGIN_GUID = "BepInEx5.YoonKeyViewer";
-        public const string PLUGIN_NAME = "YoonKeyViewer";
+        public const string PLUGIN_GUID = "BepInEx5.KaminokoKeyViewer";
+        public const string PLUGIN_NAME = "KaminokoKeyViewer";
         public const string PLUGIN_VERSION = "1.0.0";
     }
 
@@ -428,16 +422,16 @@ namespace YoonKeyViewer
     }
 
 
-    [BepInPlugin(YoonKeyViewerInfo.PLUGIN_GUID, YoonKeyViewerInfo.PLUGIN_NAME, YoonKeyViewerInfo.PLUGIN_VERSION)]
+    [BepInPlugin(KaminokoKeyViewerInfo.PLUGIN_GUID, KaminokoKeyViewerInfo.PLUGIN_NAME, KaminokoKeyViewerInfo.PLUGIN_VERSION)]
     public class Main : BaseUnityPlugin
     {
 
         public static Main Instance;
         public static ManualLogSource Logger;
-        public static string ModPath => Path.Combine(Paths.PluginPath, "YoonKeyViewer");
+        public static string ModPath => Path.Combine(Paths.PluginPath, "KaminokoKeyViewer");
         public static Setting setting;
-        public static scrYoonKeyViewer KeyViewer;
-        public static YoonBundleManager BundleManager;
+        public static scrKaminokoKeyViewer KeyViewer;
+        public static KaminokoBundleManager BundleManager;
         public static bool IsEnabled = false;
 
         private static Thread inputThread;
@@ -448,16 +442,16 @@ namespace YoonKeyViewer
         {
             Instance = this;
             Logger = base.Logger;
-            Logger.LogInfo("YoonKeyViewer Awake");
+            Logger.LogInfo("KaminokoKeyViewer Awake");
             // Init settings
             setting = new Setting(); // You may need to pass the correct path
                                      // Init bundle manager
-            BundleManager = YoonBundleManager.Instance = new YoonBundleManager();
+            BundleManager = KaminokoBundleManager.Instance = new KaminokoBundleManager();
 
             // Load viewer
             GameObject obj = Instantiate(BundleManager.KeyViewerObject);
             DontDestroyOnLoad(obj);
-            KeyViewer = obj.GetComponent<scrYoonKeyViewer>();
+            KeyViewer = obj.GetComponent<scrKaminokoKeyViewer>();
 
             ApplySettings();
 
@@ -470,13 +464,13 @@ namespace YoonKeyViewer
             Application.quitting += OnQuitting;
 
             // Attach GUI
-            GameObject guiObj = new GameObject("YoonKeyViewerGUI");
-            //guiObj.AddComponent<YoonKeyViewerGUI>();
+            GameObject guiObj = new GameObject("KaminokoKeyViewerGUI");
+            //guiObj.AddComponent<KaminokoKeyViewerGUI>();
             DontDestroyOnLoad(guiObj);
             IsEnabled = true;
 
             // Init Harmony patches
-            harmony = new Harmony(YoonKeyViewerInfo.PLUGIN_GUID);
+            harmony = new Harmony(KaminokoKeyViewerInfo.PLUGIN_GUID);
             harmony.PatchAll(Assembly.GetExecutingAssembly());
 
         }
@@ -485,9 +479,6 @@ namespace YoonKeyViewer
         {
             KeyViewer.sizeTransform.localScale = new Vector3(setting.Size, setting.Size);
             KeyViewer.sizeTransform.eulerAngles = new Vector3(0, setting.FlipHorizontal ? 180 : 0, 0);
-
-            if (setting.HideDesk)
-                KeyViewer.Table.enable = 0;
 
             UpdateLocation();
         }
@@ -513,17 +504,15 @@ namespace YoonKeyViewer
                         continue;
 
                     KeyViewer.winkOn = true;
-                    KeyViewer.Yoon.sprite = BundleManager.YoonIdleWink;
-                    KeyViewer.YoonSmash.enable = 0;
-                    KeyViewer.YoonClear.enable = 0;
-                    KeyViewer.Table.enable = setting.HideDesk ? (sbyte)0 : (sbyte)1;
+                    KeyViewer.Kaminoko.sprite = BundleManager.KaminokoIdleWink;
+                    KeyViewer.KaminokoSmash.enable = 0;
+                    KeyViewer.KaminokoClear.enable = 0;
 
                     Thread.Sleep(UnityEngine.Random.Range(100, 250));
                     if (!KeyViewer.winkOn) continue;
 
                     KeyViewer.winkOn = false;
-                    KeyViewer.Yoon.sprite = BundleManager.YoonIdle;
-                    KeyViewer.Table.enable = setting.HideDesk ? (sbyte)0 : (sbyte)1;
+                    KeyViewer.Kaminoko.sprite = BundleManager.KaminokoIdle;
                 }
             }
             catch (ThreadAbortException)
@@ -550,7 +539,7 @@ namespace YoonKeyViewer
                 Destroy(KeyViewer.gameObject);
 
             BundleManager?.Dispose();
-            harmony?.UnpatchAll(YoonKeyViewerInfo.PLUGIN_GUID);
+            harmony?.UnpatchAll(KaminokoKeyViewerInfo.PLUGIN_GUID);
         }
     }
 }

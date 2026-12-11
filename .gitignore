@@ -27,6 +27,15 @@
 # Visual Studio cache directory
 .vs/
 
+# JetBrains IDE cache
+.idea/
+
+# Visual Studio Code
+.vscode/
+
+# Build/release output (do not commit locally built mods)
+/Release/
+
 # Gradle cache directory
 .gradle/
 

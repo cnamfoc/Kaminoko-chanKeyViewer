@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
-using YoonKeyViewer.Component;
+using KaminokoKeyViewer.Component;
 using UnityEngine;
 
-namespace YoonKeyViewer
+namespace KaminokoKeyViewer
 {
 
     public static class KeyInputManager
@@ -26,7 +26,7 @@ namespace YoonKeyViewer
                 List<int> leftPressed = new();
                 List<int> rightPressed = new();
                 int mainCount = 0;
-                scrYoonKeyViewer keyViewer = Main.KeyViewer;
+                scrKaminokoKeyViewer keyViewer = Main.KeyViewer;
                 while (Main.IsEnabled)
                 {
                     if (Reset)
@@ -36,10 +36,10 @@ namespace YoonKeyViewer
                         keyState = new bool[16];
                         leftPressed.Clear();
                         rightPressed.Clear();
-                        keyViewer.leftHand.sprite = YoonBundleManager.Instance.UnpressedKeySprites[0];
-                        keyViewer.rightHand.sprite = YoonBundleManager.Instance.UnpressedKeySprites[1];
-                        keyViewer.leftLeg.sprite = YoonBundleManager.Instance.FUnpressedKeySprites[0];
-                        keyViewer.rightLeg.sprite = YoonBundleManager.Instance.FUnpressedKeySprites[1];
+                        keyViewer.leftHand.sprite = KaminokoBundleManager.Instance.UnpressedKeySprites[0];
+                        keyViewer.rightHand.sprite = KaminokoBundleManager.Instance.UnpressedKeySprites[1];
+                        keyViewer.leftLeg.sprite = KaminokoBundleManager.Instance.FUnpressedKeySprites[0];
+                        keyViewer.rightLeg.sprite = KaminokoBundleManager.Instance.FUnpressedKeySprites[1];
                         mainCount = 0;
                         Reset = false;
                     }
@@ -58,13 +58,13 @@ namespace YoonKeyViewer
                         if (current)
                         {
                             pressed.Add(num);
-                            (left ? keyViewer.leftHand : keyViewer.rightHand).sprite = YoonBundleManager.Instance.PressedKeySprites[num];
+                            (left ? keyViewer.leftHand : keyViewer.rightHand).sprite = KaminokoBundleManager.Instance.PressedKeySprites[num];
                         }
                         else
                         {
                             pressed.Remove(num);
                             (left ? keyViewer.leftHand : keyViewer.rightHand).sprite =
-                                pressed.Count == 0 ? YoonBundleManager.Instance.UnpressedKeySprites[left ? 0 : 1] : YoonBundleManager.Instance.PressedKeySprites[pressed[pressed.Count - 1]];
+                                pressed.Count == 0 ? KaminokoBundleManager.Instance.UnpressedKeySprites[left ? 0 : 1] : KaminokoBundleManager.Instance.PressedKeySprites[pressed[pressed.Count - 1]];
                         }
                         if (i >= 8) continue;
                         if (current) mainCount++;
@@ -73,31 +73,20 @@ namespace YoonKeyViewer
                         if (mainCount < 8)
                         {
                             if (!keyViewer.isSmashing) continue;
-                            keyViewer.YoonSmash.sprite = keyViewer.YoonSmash.image.sprite = YoonBundleManager.Instance.YoonSmash;
-                            keyViewer.Yoon.enable = 1;
+                            keyViewer.KaminokoSmash.sprite = keyViewer.KaminokoSmash.image.sprite = KaminokoBundleManager.Instance.KaminokoSmash;
+                            keyViewer.Kaminoko.enable = 1;
                             keyViewer.leftHand.enable = 1;
                             keyViewer.rightHand.enable = 1;
-                            keyViewer.YoonSmash.enable = 0;
-                            if (Main.setting.HideDesk)
-                            {
-                                if (keyViewer.winkOn)
-                                {
-                                    keyViewer.Table.enable = Main.setting.HideDesk ? (sbyte)0 : (sbyte)1;
-                                    keyViewer.winkOn = false;
-                                }
-                            }
-                            else
-                            {
-                                keyViewer.winkOn = false;
-                            }
+                            keyViewer.KaminokoSmash.enable = 0;
+                            keyViewer.winkOn = false;
                             keyViewer.isSmashing = false;
                         }
                         else if (!keyViewer.isSmashing)
                         {
-                            keyViewer.Yoon.enable = 0;
+                            keyViewer.Kaminoko.enable = 0;
                             keyViewer.leftHand.enable = 0;
                             keyViewer.rightHand.enable = 0;
-                            keyViewer.YoonSmash.enable = 1;
+                            keyViewer.KaminokoSmash.enable = 1;
                             keyViewer.isSmashing = true;
                         }
                     }
@@ -105,38 +94,37 @@ namespace YoonKeyViewer
                     bool[] footStates = new bool[4];
                     if (!Main.setting.HideFeet)
                     {
-                        if (!Main.setting.HideFeetKeyboard)
+                        for (int i = 0; i < FkeyCodes.Length; i++)
                         {
-                            if (keyViewer.FeetKeyboard.enable == 0) keyViewer.FeetKeyboard.enable = 1;
-                            for (int i = 0; i < FkeyCodes.Length; i++)
-                            {
-                                bool current = CheckKey(FkeyCodes[LegLocation[i]]);
-                                footStates[i] = current;
+                            bool current = CheckKey(FkeyCodes[LegLocation[i]]);
+                            footStates[i] = current;
 
+                            if (!Main.setting.HideFeetKeyboard)
+                            {
                                 Key fkey = keyViewer.fKeys[i];
                                 fkey.enable = (sbyte)(current ? 1 : 0);
                             }
+                        }
 
-                            // LEFT LEG: F2 and F3
-                            if (footStates[0] || footStates[1])
-                            {
-                                keyViewer.leftLeg.sprite = YoonBundleManager.Instance.FPressedKeySprites[0];
-                            }
-                            else
-                            {
-                                keyViewer.leftLeg.sprite = YoonBundleManager.Instance.FUnpressedKeySprites[0];
-                            }
+                        // LEFT LEG: F2 and F3
+                        if (footStates[0] || footStates[1])
+                        {
+                            keyViewer.leftLeg.sprite = KaminokoBundleManager.Instance.FPressedKeySprites[0];
+                        }
+                        else
+                        {
+                            keyViewer.leftLeg.sprite = KaminokoBundleManager.Instance.FUnpressedKeySprites[0];
+                        }
 
-                            // RIGHT LEG: F7 and F8
-                            if (footStates[2] || footStates[3])
-                            {
-                                keyViewer.rightLeg.sprite = YoonBundleManager.Instance.FPressedKeySprites[1];
-                            }
-                            else
-                            {
-                                keyViewer.rightLeg.sprite = YoonBundleManager.Instance.FUnpressedKeySprites[1];
-                            }
-                        }               
+                        // RIGHT LEG: F7 and F8
+                        if (footStates[2] || footStates[3])
+                        {
+                            keyViewer.rightLeg.sprite = KaminokoBundleManager.Instance.FPressedKeySprites[1];
+                        }
+                        else
+                        {
+                            keyViewer.rightLeg.sprite = KaminokoBundleManager.Instance.FUnpressedKeySprites[1];
+                        }
                     }
                 }
             }
@@ -149,101 +137,76 @@ namespace YoonKeyViewer
             }
         }
 
-        public static void Die(Characters characters)
+        public static void Die()
         {
-            switch (characters)
-            {
-                case (Characters.Line):
-                    break;
-                case (Characters.Yoon):
-                    scrYoonKeyViewer keyViewer = Main.KeyViewer;
-                    if (keyViewer.gameResult) return;
-                    keyViewer.gameResult = true;
-                    keyViewer.isSmashing = false;
-                    keyViewer.winkOn = false;
-                    keyViewer.YoonClear.sprite = keyViewer.YoonClear.image.sprite = YoonBundleManager.Instance.YoonDie;
-                    keyViewer.YoonClear.enable = 1;
-                    keyViewer.Yoon.enable = 0;
-                    keyViewer.Table.enable = Main.setting.HideDesk ? (sbyte)0 : (sbyte)1;
-                    keyViewer.leftHand.enable = 1;
-                    keyViewer.rightHand.enable = 1;
-                    keyViewer.leftLeg.enable = Main.setting.HideFeet ? (sbyte)0 : (sbyte)1;
-                    keyViewer.rightLeg.enable = Main.setting.HideFeet ? (sbyte)0 : (sbyte)1;
-                    keyViewer.FeetKeyboard.enable = Main.setting.HideFeet ? (sbyte)0 : Main.setting.HideFeetKeyboard ? (sbyte)0 : (sbyte)1;
-                    keyViewer.YoonSmash.enable = 0;
-                    break;
-            }
+            scrKaminokoKeyViewer keyViewer = Main.KeyViewer;
+            if (keyViewer.gameResult) return;
+            keyViewer.gameResult = true;
+            keyViewer.isSmashing = false;
+            keyViewer.winkOn = false;
+            keyViewer.KaminokoClear.sprite = keyViewer.KaminokoClear.image.sprite = KaminokoBundleManager.Instance.KaminokoDie;
+            keyViewer.KaminokoClear.enable = 1;
+            keyViewer.Kaminoko.enable = 0;
+            keyViewer.leftHand.enable = 1;
+            keyViewer.rightHand.enable = 1;
+            Main.ApplyVisibility();
+            keyViewer.KaminokoSmash.enable = 0;
         }
-        public static void Clear(Characters characters)
+        public static void Clear()
         {
-            switch (characters)
+            scrKaminokoKeyViewer keyViewer = Main.KeyViewer;
+            if (keyViewer.gameResult) return;
+            keyViewer.gameResult = true;
+            keyViewer.isSmashing = false;
+            keyViewer.winkOn = false;
+            keyViewer.Kaminoko.enable = 0;
+            keyViewer.leftHand.enable = 0;
+            keyViewer.rightHand.enable = 0;
+            keyViewer.KaminokoSmash.enable = 0;
+            Sprite clearSprite = Main.setting.HideFeet ? KaminokoBundleManager.Instance.KaminokoClearNoLeg : KaminokoBundleManager.Instance.KaminokoClear;
+            if (scrController.instance != null && scrController.instance.mistakesManager != null
+                && scrController.instance.mistakesManager.IsAllPurePerfect() && UnityEngine.Random.value < 0.7f)
             {
-                case (Characters.Line):
-                    break;
-                case (Characters.Yoon):
-                    scrYoonKeyViewer keyViewer = Main.KeyViewer;
-                    if (keyViewer.gameResult) return;
-                    keyViewer.gameResult = true;
-                    keyViewer.isSmashing = false;
-                    keyViewer.winkOn = false;
-                    keyViewer.Table.enable = Main.setting.HideDesk ? (sbyte)0 : (sbyte)1;
-                    keyViewer.Yoon.enable = 0;
-                    keyViewer.leftHand.enable = 0;
-                    keyViewer.rightHand.enable = 0;
-                    keyViewer.leftLeg.enable = 0;
-                    keyViewer.rightLeg.enable = 0;
-                    keyViewer.YoonSmash.enable = 0;
-                    keyViewer.YoonClear.sprite = keyViewer.YoonClear.image.sprite
-                        = Main.setting.HideFeet ? YoonBundleManager.Instance.YoonClearNoLeg : YoonBundleManager.Instance.YoonClear;
-                    keyViewer.FeetKeyboard.enable = Main.setting.HideFeet ? (sbyte)0 : Main.setting.HideFeetKeyboard ? (sbyte)0 : (sbyte)1;
-                    keyViewer.YoonClear.enable = 1;
-                    break;
+                clearSprite = Main.setting.HideFeet ? KaminokoBundleManager.Instance.KaminokoClearMothNoLeg : KaminokoBundleManager.Instance.KaminokoClearMoth;
             }
+            keyViewer.KaminokoClear.sprite = keyViewer.KaminokoClear.image.sprite = clearSprite;
+            Main.ApplyVisibility(true);
+            keyViewer.KaminokoClear.enable = 1;
         }
-        public static void ResetPatch(Characters characters)
+        public static void ResetPatch()
         {
-            switch (characters)
+            scrKaminokoKeyViewer keyViewer = Main.KeyViewer;
+            if (!keyViewer.gameResult)
             {
-                case (Characters.Line):
-                    break;
-                case (Characters.Yoon):
-                    scrYoonKeyViewer keyViewer = Main.KeyViewer;
-                    keyViewer.Table.enable = Main.setting.HideDesk ? (sbyte)0 : (sbyte)1;
-                    if (!keyViewer.gameResult)
-                    {
-                        keyViewer.Yoon.sprite = keyViewer.Yoon.image.sprite = keyViewer.isNervous ? YoonBundleManager.Instance.YoonNervous
-                            : YoonBundleManager.Instance.YoonIdle;
-                    }
-                    keyViewer.Yoon.enable = 1;
-                    keyViewer.leftHand.enable = 1;
-                    keyViewer.rightHand.enable = 1;
-                    keyViewer.leftLeg.enable = Main.setting.HideFeet ? (sbyte)0 : (sbyte)1;
-                    keyViewer.rightLeg.enable = Main.setting.HideFeet ? (sbyte)0 : (sbyte)1;
-                    keyViewer.FeetKeyboard.enable = Main.setting.HideFeet ? (sbyte)0 : Main.setting.HideFeetKeyboard ? (sbyte)0 : (sbyte)1;
-                    if (keyViewer.YoonClear.image.enabled && keyViewer.gameResult)
-                    {
-                        keyViewer.Yoon.enable = 0;
-                        keyViewer.YoonClear.enable = 1;
-                    }
-                    else
-                    {
-                        keyViewer.YoonClear.enable = 0;
-                    }
-                    if (keyViewer.YoonSmash.image.enabled && keyViewer.isSmashing)
-                    {
-                        keyViewer.Yoon.enable = 0;
-                        keyViewer.leftHand.enable = 0;
-                        keyViewer.rightHand.enable = 0;
-                        keyViewer.YoonSmash.enable = 1;
-                    }
-                    else
-                    {
-                        keyViewer.YoonSmash.enable = 0;
-                        keyViewer.YoonSmash.image.sprite = YoonBundleManager.Instance.YoonSmash;
-                    }
-                    keyViewer.gameResult = false;
-                    break;
+                keyViewer.Kaminoko.sprite = keyViewer.Kaminoko.image.sprite = keyViewer.isNervous ? KaminokoBundleManager.Instance.KaminokoNervous
+                    : KaminokoBundleManager.Instance.KaminokoIdle;
             }
+            keyViewer.Kaminoko.enable = 1;
+            keyViewer.leftHand.enable = 1;
+            keyViewer.rightHand.enable = 1;
+            if (keyViewer.KaminokoClear.image.enabled && keyViewer.gameResult)
+            {
+                keyViewer.Kaminoko.enable = 0;
+                keyViewer.KaminokoClear.enable = 1;
+            }
+            else
+            {
+                keyViewer.KaminokoClear.enable = 0;
+            }
+            if (keyViewer.KaminokoSmash.image.enabled && keyViewer.isSmashing)
+            {
+                keyViewer.Kaminoko.enable = 0;
+                keyViewer.leftHand.enable = 0;
+                keyViewer.rightHand.enable = 0;
+                keyViewer.KaminokoSmash.enable = 1;
+            }
+            else
+            {
+                keyViewer.KaminokoSmash.enable = 0;
+                keyViewer.KaminokoSmash.image.sprite = KaminokoBundleManager.Instance.KaminokoSmash;
+            }
+            Main.ApplyVisibility();
+            keyViewer.gameResult = false;
         }
     }
 }

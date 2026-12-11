@@ -1,9 +1,9 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using MonsterLove.StateMachine;
 using System;
-using YoonKeyViewer.Component;
+using KaminokoKeyViewer.Component;
 
-namespace YoonKeyViewer
+namespace KaminokoKeyViewer
 {
     public static class Patch
     {
@@ -16,15 +16,15 @@ namespace YoonKeyViewer
                 {
                     case States.Fail:
                     case States.Fail2:
-                        KeyInputManager.Die(Characters.Yoon);
+                        KeyInputManager.Die();
                         break;
                     case States.Won:
-                        if (scrController.instance.noFail && scrController.instance.mistakesManager.GetDeaths() != 0) 
-                            KeyInputManager.Die(Characters.Yoon);
-                        else KeyInputManager.Clear(Characters.Yoon);
+                        if (scrController.instance.noFail && scrController.instance.playerOne.marginTracker.GetDeaths() != 0) 
+                            KeyInputManager.Die();
+                        else KeyInputManager.Clear();
                         break;
                     default:
-                        KeyInputManager.ResetPatch(Characters.Yoon);
+                        KeyInputManager.ResetPatch();
                         break;
                 }
             }
@@ -36,7 +36,7 @@ namespace YoonKeyViewer
             public static void Postfix()
             {
                 Main.KeyViewer.isNervous = false;
-                KeyInputManager.ResetPatch(Characters.Yoon);
+                KeyInputManager.ResetPatch();
             }
         }
         [HarmonyPatch(typeof(scnEditor), "ResetScene")]
@@ -45,7 +45,7 @@ namespace YoonKeyViewer
             public static void Postfix()
             {
                 Main.KeyViewer.isNervous = false;
-                KeyInputManager.ResetPatch(Characters.Yoon);
+                KeyInputManager.ResetPatch();
             }
         }
         [HarmonyPatch(typeof(scnEditor), "SwitchToEditMode")]
@@ -54,7 +54,7 @@ namespace YoonKeyViewer
             public static void Postfix()
             {
                 Main.KeyViewer.isNervous = false;
-                KeyInputManager.ResetPatch(Characters.Yoon);
+                KeyInputManager.ResetPatch();
             }
         }
 
@@ -65,7 +65,7 @@ namespace YoonKeyViewer
             static float pitch = 1f;
             public static void Postfix(scrPlanet __instance)
             {
-                double speed = __instance.controller.speed;
+                double speed = __instance.controller.currFloor != null ? __instance.controller.currFloor.speed : 1.0;
                 pitch = ADOBase.conductor.song.pitch;
                 bpm = ADOBase.conductor.bpm * pitch;
                 //double floorBPM = getRealBPM(floor, bpm) * pitch;
@@ -77,16 +77,16 @@ namespace YoonKeyViewer
                 {
                     Main.KeyViewer.isNervous = false;
                 }
-                scrYoonKeyViewer keyViewer = Main.KeyViewer;
-                keyViewer.Yoon.sprite = keyViewer.Yoon.image.sprite = keyViewer.isNervous ? YoonBundleManager.Instance.YoonNervous
-                    : YoonBundleManager.Instance.YoonIdle;
+                scrKaminokoKeyViewer keyViewer = Main.KeyViewer;
+                keyViewer.Kaminoko.sprite = keyViewer.Kaminoko.image.sprite = keyViewer.isNervous ? KaminokoBundleManager.Instance.KaminokoNervous
+                    : KaminokoBundleManager.Instance.KaminokoIdle;
             }
             public static double getRealBPM(scrFloor floor, float bpm)
             {
                 if (floor == null)
                     return bpm;
                 if (floor.nextfloor == null)
-                    return ADOBase.controller.speed * bpm;
+                    return (ADOBase.controller.currFloor != null ? ADOBase.controller.currFloor.speed : 1f) * bpm;
                 return 60.0 / (floor.nextfloor.entryTime - floor.entryTime);
             }
         }
@@ -96,7 +96,7 @@ namespace YoonKeyViewer
             public static void Postfix()
             {
                 Main.KeyViewer.isNervous = false;
-                KeyInputManager.ResetPatch(Characters.Yoon);
+                KeyInputManager.ResetPatch();
             }
         }
     }

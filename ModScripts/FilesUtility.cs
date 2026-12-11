@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace YoonKeyViewer
+namespace KaminokoKeyViewer
 {
     public static class FilesUtility
     {
@@ -9,22 +9,26 @@ namespace YoonKeyViewer
         {
             try
             {
-                string[] files = Directory.GetFiles(Main.ModPath, targetFileName, SearchOption.AllDirectories);
+                if (string.IsNullOrWhiteSpace(targetFileName)) return null;
 
-                if (files.Length == 0)
+                string modRoot = Path.GetFullPath(Main.ModPath);
+                string fullPath = Path.GetFullPath(Path.Combine(modRoot, targetFileName));
+                string rootWithSeparator = modRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    + Path.DirectorySeparatorChar;
+
+                if (!fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
                 {
-                    Main.Logger.Log("File not found.");
+                    Main.Logger.Log("Refusing to load a file outside the mod folder: " + targetFileName);
                     return null;
                 }
-                else
-                {
-                    foreach (string filePath in files)
-                    {
-                        Main.Logger.Log("Found file at: " + filePath);
-                    }
 
-                    return files[0];
+                if (!File.Exists(fullPath))
+                {
+                    Main.Logger.Log("File not found: " + fullPath);
+                    return null;
                 }
+
+                return fullPath;
             }
             catch (Exception ex)
             {
@@ -34,5 +38,3 @@ namespace YoonKeyViewer
         }
     }
 }
-
-    
